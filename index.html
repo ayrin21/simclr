@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimCLR: Complete Guide with Interactive Visualizations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #3498db, #8e44ad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            color: #34495e;
+            margin: 30px 0 15px 0;
+            padding-left: 15px;
+            border-left: 4px solid #3498db;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #2980b9;
+            margin: 20px 0 10px 0;
+            font-size: 1.3em;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2c3e50;
+            display: block;
+        }
+
+        .stat-label {
+            color: #34495e;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 15px 15px 0 0;
+            overflow: hidden;
+            margin: 40px 0 0 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            padding: 18px 25px;
+            cursor: pointer;
+            border: none;
+            flex: 1;
+            font-size: 1.1em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-tab:hover::before {
+            left: 100%;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            transform: scale(1.05);
+        }
+
+        .nav-tab:hover {
+            background: linear-gradient(135deg, #0056b3, #004085);
+        }
+
+        .tab-content {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            min-height: 600px;
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .concept-card {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #ddd;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .concept-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .concept-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .concept-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .framework-visual {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .process-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .process-step {
+            background: rgba(255,255,255,0.9);
+            color: #2c3e50;
+            padding: 20px;
+            border-radius: 12px;
+            min-width: 140px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .process-step:hover {
+            transform: scale(1.1);
+            background: white;
+        }
+
+        .process-arrow {
+            font-size: 28px;
+            color: rgba(255,255,255,0.8);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .step-detail {
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #e17055;
+            transition: all 0.3s ease;
+        }
+
+        .step-detail:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .augmentation-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .aug-card {
+            background: white;
+            border: 3px solid #3498db;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .aug-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .aug-card:hover::before {
+            left: 100%;
+        }
+
+        .aug-card:hover {
+            background: #3498db;
+            color: white;
+            transform: scale(1.08) rotate(2deg);
+            border-color: #2980b9;
+        }
+
+        .formula-section {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .formula {
+            background: rgba(255,255,255,0.95);
+            color: #2c3e50;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.2em;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-block::before {
+            content: '💻 Code';
+            position: absolute;
+            top: 8px;
+            right: 15px;
+            color: #95a5a6;
+            font-size: 0.9em;
+        }
+
+        .results-showcase {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .performance-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .performance-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 18px;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .comparison-table td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .comparison-table tr:hover {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        }
+
+        .interactive-demo {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 10px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #ddd, #bbb);
+            outline: none;
+            -webkit-appearance: none;
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .demo-output {
+            background: rgba(255,255,255,0.9);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .pros-cons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .pros-section {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 6px solid #27ae60;
+        }
+
+        .cons-section {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 6px solid #e74c3c;
+        }
+
+        .implementation-section {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .checklist-item {
+            background: rgba(255,255,255,0.1);
+            margin: 12px 0;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .checklist-item input[type="checkbox"] {
+            margin-right: 15px;
+            transform: scale(1.3);
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .canvas-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .progress-container {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 25px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #00b894, #00cec9);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .concept-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .pros-cons-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .process-flow {
+                flex-direction: column;
+            }
+            
+            .process-arrow {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* Additional animations */
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-in {
+            animation: bounceIn 0.6s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 SimCLR: Revolutionary Self-Supervised Learning</h1>
+        
+        <div class="hero-section">
+            <div class="hero-content">
+                <h2 style="margin: 0; color: white;">🎯 A Simple Framework for Contrastive Learning</h2>
+                <p style="font-size: 1.3em; margin: 20px 0; opacity: 0.95;">
+                    <strong>SimCLR teaches AI to understand images without labels</strong> by learning to compare and contrast different versions of the same image. It's like teaching a computer to recognize similarities and differences, just like how humans learn!
+                </p>
+            </div>
+        </div>
+
+        <div class="quick-stats">
+            <div class="stat-card">
+                <span class="stat-number">76.5%</span>
+                <span class="stat-label">ImageNet Accuracy</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">7%</span>
+                <span class="stat-label">Improvement Over Previous</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">0</span>
+                <span class="stat-label">Labels Required</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">4</span>
+                <span class="stat-label">Simple Components</span>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('fundamentals')">🎓 Fundamentals</button>
+            <button class="nav-tab" onclick="showTab('method')">⚙️ How It Works</button>
+            <button class="nav-tab" onclick="showTab('results')">📊 Results & Performance</button>
+            <button class="nav-tab" onclick="showTab('implementation')">💻 Implementation</button>
+        </div>
+
+        <div class="tab-content">
+            <!-- FUNDAMENTALS TAB -->
+            <div id="fundamentals" class="tab-pane active">
+                <h2>🔍 Understanding SimCLR Fundamentals</h2>
+                
+                <div class="concept-grid">
+                    <div class="concept-card">
+                        <h3>🎭 What is Contrastive Learning?</h3>
+                        <p><strong>Learning by comparison!</strong> Imagine showing a child different photos of cats and dogs. They learn that two cat photos should be "similar" while cat and dog photos should be "different." SimCLR does exactly this with computer vision.</p>
+                    </div>
+                    
+                    <div class="concept-card">
+                        <h3>🔄 Why Data Augmentation?</h3>
+                        <p><strong>Creating positive pairs!</strong> Take one cat photo, crop it differently, change colors slightly - these are still the same cat! This teaches the AI what features truly matter vs. what's just superficial.</p>
+                    </div>
+                    
+                    <div class="concept-card">
+                        <h3>🧠 Self-Supervised Magic</h3>
+                        <p><strong>No human labels needed!</strong> Instead of humans saying "this is a cat," the algorithm creates its own learning tasks by comparing augmented versions of images.</p>
+                    </div>
+                    
+                    <div class="concept-card">
+                        <h3>📊 Learning Representations</h3>
+                        <p><strong>Converting images to numbers!</strong> Every image becomes a vector of numbers that captures its essential features - similar images get similar vectors.</p>
+                    </div>
+                </div>
+
+                <div class="framework-visual">
+                    <h3>🏗️ The Big Picture: How SimCLR Learns</h3>
+                    <div class="process-flow">
+                        <div class="process-step">📸 Start with Image</div>
+                        <div class="process-arrow">→</div>
+                        <div class="process-step">🎨 Create 2 Versions</div>
+                        <div class="process-arrow">→</div>
+                        <div class="process-step">🧠 Extract Features</div>
+                        <div class="process-arrow">→</div>
+                        <div class="process-step">📊 Compare & Learn</div>
+                        <div class="process-arrow">→</div>
+                        <div class="process-step">🎯 Smart AI!</div>
+                    </div>
+                    <p style="margin-top: 20px; font-size: 1.1em;">
+                        <strong>The genius:</strong> The AI learns that different crops/colors of the same image should be similar, while completely different images should be dissimilar!
+                    </p>
+                </div>
+
+                <div class="pros-cons-grid">
+                    <div class="pros-section">
+                        <h3>✅ Why SimCLR is Amazing</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin: 12px 0; padding: 8px; background: rgba(39,174,96,0.1); border-radius: 6px;">🏷️ <strong>No Labels Needed:</strong> Works with any image data</li>
+                            <li style="margin: 12px 0; padding: 8px; background: rgba(39,174,96,0.1); border-radius: 6px;">🎯 <strong>Simple Design:</strong> Just 4 main components</li>
+                            <li style="margin: 12px 0; padding: 8px; background: rgba(39,174,96,0.1); border-radius: 6px;">🚀 <strong>Strong Results:</strong> Matches supervised learning</li>
+                            <li style="margin: 12px 0; padding: 8px; background: rgba(39,174,96,0.1); border-radius: 6px;">🔄 <strong>Transferable:</strong> Works across different tasks</li>
+                            <li style="margin: 12px 0; padding: 8px; background: rgba(39,174,96,0.1); border-radius: 6px;">📈 <strong>Scalable:</strong> Gets better with more data</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="cons-section">
+                        <h3>⚠️ Challenges to Consider</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin: 12px 0; padding: 8px; background: rgba(231,76,60,0.1); border-radius: 6px;">💾 <strong>Memory Hungry:</strong> Needs large batch sizes</li>
+                            <li style="margin: 12px 0; padding: 8px; background: rgba(231,76,60,0.1); border-radius: 6px;">⏱️ <strong>Training Time:</strong> Longer than supervised methods</li>
+                            <li style="margin: 12px 0; padding: 8px; background: rgba(231,76,60,0.1); border-radius: 6px;">⚙️ <strong>Hyperparameters:</strong> Requires careful tuning</li>
+                            <li style="margin: 12px 0; padding: 8px; background: rgba(231,76,60,0.1); border-radius: 6px;">🔥 <strong>Compute Cost:</strong> Multiple augmentations add overhead</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- METHOD TAB -->
+            <div id="method" class="tab-pane">
+                <h2>⚙️ How SimCLR Actually Works</h2>
+                
+                <div class="framework-visual">
+                    <h3>🔧 The Four Pillars of SimCLR</h3>
+                    <div class="process-flow">
+                        <div class="process-step">
+                            <strong>1. Data Augmentation</strong><br>
+                            Create varied versions
+                        </div>
+                        <div class="process-arrow">→</div>
+                        <div class="process-step">
+                            <strong>2. Neural Network</strong><br>
+                            Extract features (ResNet)
+                        </div>
+                        <div class="process-arrow">→</div>
+                        <div class="process-step">
+                            <strong>3. Projection Head</strong><br>
+                            Transform for comparison
+                        </div>
+                        <div class="process-arrow">→</div>
+                        <div class="process-step">
+                            <strong>4. Contrastive Loss</strong><br>
+                            Learn similarities
+                        </div>
+                    </div>
+                </div>
+
+                <h3>📋 Step-by-Step Breakdown</h3>
+                <div class="step-detail">
+                    <h4>Step 1: Data Augmentation Magic 🎨</h4>
+                    <p><strong>Goal:</strong> Create two different views of the same image that should be considered "similar"</p>
+                    <p><strong>How:</strong> Apply random crops, color changes, blurs, and flips to create positive pairs</p>
+                </div>
+
+                <div class="step-detail">
+                    <h4>Step 2: Feature Extraction 🧠</h4>
+                    <p><strong>Goal:</strong> Convert images into meaningful numerical representations</p>
+                    <p><strong>How:</strong> Use a neural network (typically ResNet-50) to extract features from both augmented images</p>
+                </div>
+
+                <div class="step-detail">
+                    <h4>Step 3: Projection Head 📊</h4>
+                    <p><strong>Goal:</strong> Transform features into a space where contrastive learning works better</p>
+                    <p><strong>How:</strong> Apply a small neural network (2-layer MLP) to the extracted features</p>
+                </div>
+
+                <div class="step-detail">
+                    <h4>Step 4: Contrastive Loss 🎯</h4>
+                    <p><strong>Goal:</strong> Train the model so similar images are close, different images are far apart</p>
+                    <p><strong>How:</strong> Use NT-Xent loss to maximize agreement between positive pairs while minimizing agreement with negatives</p>
+                </div>
+
+                <h3>🎨 Data Augmentation Techniques</h3>
+                <div class="augmentation-showcase">
+                    <div class="aug-card">
+                        <h4>🔲 Random Crop</h4>
+                        <p><strong>Most Important!</strong></p>
+                        <p>Randomly crop 8%-100% of image area, then resize back to original size</p>
+                    </div>
+                    <div class="aug-card">
+                        <h4>🌈 Color Distortion</h4>
+                        <p><strong>Critical Component!</strong></p>
+                        <p>Adjust brightness, contrast, saturation, and hue randomly</p>
+                    </div>
+                    <div class="aug-card">
+                        <h4>🌫️ Gaussian Blur</h4>
+                        <p><strong>Performance Boost!</strong></p>
+                        <p>Apply random blur 50% of the time with σ ∈ [0.1, 2.0]</p>
+                    </div>
+                    <div class="aug-card">
+                        <h4>↔️ Random Flip</h4>
+                        <p><strong>Simple & Effective!</strong></p>
+                        <p>Horizontally flip images 50% of the time</p>
+                    </div>
+                </div>
+
+                <div class="formula-section">
+                    <h3>📐 The Math Behind SimCLR</h3>
+                    <div class="formula">
+                        <h4>NT-Xent Loss (Normalized Temperature-scaled Cross Entropy)</h4>
+                        <p style="font-size: 1.3em; margin: 15px 0;">
+                            ℓ<sub>i,j</sub> = -log(exp(sim(z<sub>i</sub>, z<sub>j</sub>)/τ) / Σ<sub>k=1</sub><sup>2N</sup> 𝟙<sub>[k≠i]</sub> exp(sim(z<sub>i</sub>, z<sub>k</sub>)/τ))
+                        </p>
+                        <p><strong>Where:</strong></p>
+                        <ul style="text-align: left; margin: 15px 0;">
+                            <li><span class="highlight">sim(u,v) = u·v / (||u|| ||v||)</span> = cosine similarity</li>
+                            <li><span class="highlight">τ</span> = temperature parameter (typically 0.1)</li>
+                            <li><span class="highlight">z<sub>i</sub>, z<sub>j</sub></span> = projected representations of positive pair</li>
+                            <li><span class="highlight">2N</span> = total batch size (N images × 2 augmentations)</li>
+                        </ul>
+                    </div>
+                    <p style="font-size: 1.1em; margin-top: 20px;">
+                        <strong>In simple terms:</strong> Make positive pairs similar, negative pairs dissimilar!
+                    </p>
+                </div>
+
+                <div class="interactive-demo">
+                    <h3>🌡️ Interactive: Temperature Effect</h3>
+                    <p>See how temperature (τ) affects the learning focus:</p>
+                    <div class="slider-container">
+                        <label for="tempSlider"><strong>Temperature: <span id="tempValue">0.1</span></strong></label>
+                        <input type="range" min="0.01" max="1.0" value="0.1" step="0.01" class="slider" id="tempSlider">
+                    </div>
+                    <div class="demo-output">
+                        <div id="tempEffect">
+                            <p><strong>Effect:</strong> <span id="tempDescription">Low temperature - Sharp focus on hard negatives</span></p>
+                            <div style="margin-top: 10px;">
+                                <div style="background: #e74c3c; height: 20px; width: 100%; border-radius: 10px; position: relative;">
+                                    <div id="focusIndicator" style="background: #f39c12; height: 100%; width: 20%; border-radius: 10px; transition: width 0.3s;"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 0.9em;">
+                                    <span>Hard Negatives</span>
+                                    <span>All Negatives</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <h4>🤖 SimCLR Algorithm (Simplified)</h4>
+                    <pre>
+# SimCLR Training Loop
+for each batch of images:
+    for each image x:
+        # Create two augmented versions
+        x1 = augment(x)  # Random crop + color + blur
+        x2 = augment(x)  # Different random augmentation
+        
+        # Extract features using ResNet
+        h1 = resnet(x1)  # Shape: [batch_size, 2048]
+        h2 = resnet(x2)  # Shape: [batch_size, 2048]
+        
+        # Project to contrastive space
+        z1 = projection_head(h1)  # Shape: [batch_size, 128]
+        z2 = projection_head(h2)  # Shape: [batch_size, 128]
+    
+    # Calculate NT-Xent loss for all pairs
+    loss = contrastive_loss(z1, z2, temperature=0.1)
+    
+    # Update model weights
+    optimizer.backward(loss)
+    optimizer.step()
+
+# After training, use h (not z) for downstream tasks!
+                    </pre>
+                </div>
+            </div>
+
+            <!-- RESULTS TAB -->
+            <div id="results" class="tab-pane">
+                <h2>📊 SimCLR Performance & Results</h2>
+                
+                <div class="results-showcase">
+                    <h3>🏆 Breakthrough Achievements</h3>
+                    <div class="performance-grid">
+                        <div class="performance-card">
+                            <h4>ImageNet Linear Evaluation</h4>
+                            <div style="font-size: 2.5em; color: #e74c3c; font-weight: bold;">76.5%</div>
+                            <p>Top-1 accuracy (7% improvement over previous best)</p>
+                        </div>
+                        <div class="performance-card">
+                            <h4>Semi-Supervised Learning</h4>
+                            <div style="font-size: 2.5em; color: #27ae60; font-weight: bold;">85.8%</div>
+                            <p>Top-5 accuracy with only 1% labels</p>
+                        </div>
+                        <div class="performance-card">
+                            <h4>Transfer Learning</h4>
+                            <div style="font-size: 2.5em; color: #3498db; font-weight: bold;">10/12</div>
+                            <p>Datasets where SimCLR matches/beats supervised</p>
+                        </div>
+                        <div class="performance-card">
+                            <h4>Architecture Flexibility</h4>
+                            <div style="font-size: 2.5em; color: #9b59b6; font-weight: bold;">✓</div>
+                            <p>Works with standard ResNet (no special design needed)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <h3>📈 Performance Comparison Chart</h3>
+                    <canvas id="performanceChart" width="800" height="400" style="max-width: 100%;"></canvas>
+                </div>
+
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th>Architecture</th>
+                            <th>ImageNet Top-1</th>
+                            <th>Parameters (M)</th>
+                            <th>Key Innovation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: linear-gradient(135deg, #ff9a9e, #fecfef);">
+                            <td><strong>SimCLR (4×)</strong></td>
+                            <td>ResNet-50 (4×)</td>
+                            <td><strong>76.5%</strong></td>
+                            <td>375</td>
+                            <td>Simple augmentation + large batches</td>
+                        </tr>
+                        <tr>
+                            <td>CPC v2</td>
+                            <td>ResNet-161</td>
+                            <td>71.5%</td>
+                            <td>305</td>
+                            <td>Predictive coding</td>
+                        </tr>
+                        <tr>
+                            <td>MoCo (4×)</td>
+                            <td>ResNet-50 (4×)</td>
+                            <td>68.6%</td>
+                            <td>375</td>
+                            <td>Momentum contrast + memory bank</td>
+                        </tr>
+                        <tr>
+                            <td>PIRL</td>
+                            <td>ResNet-50</td>
+                            <td>63.6%</td>
+                            <td>24</td>
+                            <td>Pretext-invariant learning</td>
+                        </tr>
+                        <tr>
+                            <td>InstDisc</td>
+                            <td>ResNet-50</td>
+                            <td>60.6%</td>
+                            <td>24</td>
+                            <td>Instance discrimination</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>🔍 Key Research Findings</h3>
+                <div class="concept-grid">
+                    <div class="concept-card">
+                        <h4>📏 Batch Size Matters</h4>
+                        <p><strong>Bigger = Better!</strong> More negative examples lead to better learning. Optimal: 4096-8192 batch size.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h4>🎨 Strong Augmentation is Key</h4>
+                        <p><strong>Color distortion crucial!</strong> The combination of random crop + color distortion is the winning formula.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h4>🧠 Nonlinear Projection Helps</h4>
+                        <p><strong>Simple MLP works!</strong> A 2-layer projection head improves representation quality significantly.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h4>⏱️ More Training = Better Results</h4>
+                        <p><strong>Unlike supervised learning!</strong> Performance keeps improving with longer training (100+ epochs).</p>
+                    </div>
+                </div>
+
+                <div class="interactive-demo">
+                    <h3>🎮 Interactive: Batch Size Effect</h3>
+                    <p>Explore how batch size affects the number of negative examples:</p>
+                    <div class="slider-container">
+                        <label for="batchSlider"><strong>Batch Size: <span id="batchValue">256</span></strong></label>
+                        <input type="range" min="256" max="8192" value="256" class="slider" id="batchSlider" step="256">
+                    </div>
+                    <div class="demo-output">
+                        <div id="batchEffect">
+                            <p><strong>Negative examples per positive pair: <span id="negativeCount">254</span></strong></p>
+                            <p>Total examples in batch: <span id="totalExamples">512</span> (256 × 2 augmentations)</p>
+                            <div style="margin-top: 15px;">
+                                <div style="background: #ecf0f1; height: 30px; border-radius: 15px; overflow: hidden;">
+                                    <div id="positiveBar" style="background: #27ae60; height: 100%; width: 0.4%; float: left;"></div>
+                                    <div id="negativeBar" style="background: #e74c3c; height: 100%; width: 99.6%;"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 0.9em;">
+                                    <span style="color: #27ae60;">Positive Pairs</span>
+                                    <span style="color: #e74c3c;">Negative Examples</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IMPLEMENTATION TAB -->
+            <div id="implementation" class="tab-pane">
+                <h2>💻 Implementing SimCLR</h2>
+                
+                <div class="implementation-section">
+                    <h3>🛠️ Essential Implementation Tips</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                            <h4>🚀 Start Small</h4>
+                            <p>Begin with batch size 512-1024 if GPU memory is limited</p>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                            <h4>🌡️ Temperature Tuning</h4>
+                            <p>Use τ = 0.1 as default, experiment between 0.05-0.5</p>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                            <h4>📚 Learning Rate</h4>
+                            <p>Use LARS optimizer with LR = 0.3 × BatchSize/256</p>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                            <h4>⏰ Training Duration</h4>
+                            <p>Train for 100+ epochs, performance keeps improving</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <h4>🐍 Python Implementation Example</h4>
+                    <pre>
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torchvision import transforms
+import torchvision.models as models
+
+class SimCLR(nn.Module):
+    def __init__(self, base_encoder='resnet50', projection_dim=128):
+        super(SimCLR, self).__init__()
+        
+        # Base encoder (ResNet)
+        self.encoder = models.resnet50(pretrained=False)
+        self.encoder.fc = nn.Identity()  # Remove classification head
+        
+        # Projection head (2-layer MLP)
+        self.projection = nn.Sequential(
+            nn.Linear(2048, 2048),
+            nn.ReLU(inplace=True),
+            nn.Linear(2048, projection_dim)
+        )
+    
+    def forward(self, x):
+        # Extract features
+        h = self.encoder(x)
+        # Project features
+        z = self.projection(h)
+        return h, z
+
+def nt_xent_loss(z1, z2, temperature=0.1):
+    """NT-Xent loss implementation"""
+    batch_size = z1.size(0)
+    
+    # Normalize features
+    z1 = F.normalize(z1, dim=1)
+    z2 = F.normalize(z2, dim=1)
+    
+    # Concatenate z1 and z2
+    z = torch.cat([z1, z2], dim=0)  # Shape: [2*batch_size, projection_dim]
+    
+    # Compute similarity matrix
+    sim_matrix = torch.mm(z, z.T) / temperature
+    
+    # Create positive pair labels
+    labels = torch.arange(batch_size).repeat(2)
+    labels[batch_size:] = labels[:batch_size]
+    
+    # Mask to remove self-similarity
+    mask = torch.eye(2 * batch_size, dtype=torch.bool)
+    sim_matrix = sim_matrix[~mask].view(2 * batch_size, -1)
+    
+    # Compute NT-Xent loss
+    loss = F.cross_entropy(sim_matrix, labels)
+    return loss
+
+# Data augmentation pipeline
+def get_simclr_transforms(size=224):
+    """SimCLR data augmentation"""
+    return transforms.Compose([
+        transforms.RandomResizedCrop(size, scale=(0.08, 1.0)),
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.RandomApply([
+            transforms.ColorJitter(brightness=0.8, contrast=0.8, 
+                                 saturation=0.8, hue=0.2)
+        ], p=0.8),
+        transforms.RandomGrayscale(p=0.2),
+        transforms.RandomApply([
+            transforms.GaussianBlur(kernel_size=23, sigma=(0.1, 2.0))
+        ], p=0.5),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], 
+                           std=[0.229, 0.224, 0.225])
+    ])
+
+# Training step
+def train_step(model, x, transform, optimizer):
+    model.train()
+    
+    # Apply two different augmentations
+    x1 = transform(x)
+    x2 = transform(x)
+    
+    # Forward pass
+    h1, z1 = model(x1)
+    h2, z2 = model(x2)
+    
+    # Compute loss
+    loss = nt_xent_loss(z1, z2, temperature=0.1)
+    
+    # Backward pass
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+    
+    return loss.item()
+                    </pre>
+                </div>
+
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Recommended Value</th>
+                            <th>Range to Explore</th>
+                            <th>Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Batch Size</td>
+                            <td>4096</td>
+                            <td>512 - 8192</td>
+                            <td>More negatives = better learning</td>
+                        </tr>
+                        <tr>
+                            <td>Learning Rate</td>
+                            <td>0.3 × BatchSize/256</td>
+                            <td>Scale with batch size</td>
+                            <td>Stable training</td>
+                        </tr>
+                        <tr>
+                            <td>Temperature (τ)</td>
+                            <td>0.1</td>
+                            <td>0.05 - 0.5</td>
+                            <td>Lower = focus on hard negatives</td>
+                        </tr>
+                        <tr>
+                            <td>Training Epochs</td>
+                            <td>100-1000</td>
+                            <td>100+</td>
+                            <td>More epochs = better performance</td>
+                        </tr>
+                        <tr>
+                            <td>Optimizer</td>
+                            <td>LARS</td>
+                            <td>LARS, AdamW</td>
+                            <td>Better for large batch training</td>
+                        </tr>
+                        <tr>
+                            <td>Weight Decay</td>
+                            <td>10⁻⁶</td>
+                            <td>10⁻⁶ - 10⁻⁴</td>
+                            <td>Light regularization</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>📋 Implementation Checklist</h3>
+                <div id="progressContainer" class="progress-container" style="display: none;">
+                    <div>
+                        <strong>Implementation Progress: <span id="progressText">0/8 (0%)</span></strong>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="checklist-item">
+                    <input type="checkbox" id="check1" onchange="updateProgress()">
+                    <label for="check1"><strong>Set up backbone architecture</strong> - Choose ResNet-50 as base encoder</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check2" onchange="updateProgress()">
+                    <label for="check2"><strong>Implement data augmentation</strong> - Random crop + color distortion + Gaussian blur</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check3" onchange="updateProgress()">
+                    <label for="check3"><strong>Create projection head</strong> - 2-layer MLP (2048 → 2048 → 128)</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check4" onchange="updateProgress()">
+                    <label for="check4"><strong>Implement NT-Xent loss</strong> - Normalized temperature-scaled cross entropy</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check5" onchange="updateProgress()">
+                    <label for="check5"><strong>Configure LARS optimizer</strong> - Learning rate scaling with batch size</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check6" onchange="updateProgress()">
+                    <label for="check6"><strong>Start with smaller batches</strong> - Begin with 512-1024, scale up gradually</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check7" onchange="updateProgress()">
+                    <label for="check7"><strong>Monitor training progress</strong> - Track loss convergence and tune hyperparameters</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check8" onchange="updateProgress()">
+                    <label for="check8"><strong>Evaluate with linear classifier</strong> - Freeze encoder (h), train linear classifier</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="implementation-section">
+            <h2>🎓 Key Takeaways & Future Directions</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin: 25px 0;">
+                <div style="background: rgba(255,255,255,0.1); padding: 25px; border-radius: 12px;">
+                    <h3>🚀 SimCLR's Impact</h3>
+                    <ul style="margin: 15px 0; padding-left: 20px;">
+                        <li>Proved self-supervised learning can match supervised performance</li>
+                        <li>Showed simplicity can beat complexity in representation learning</li>
+                        <li>Demonstrated the power of data augmentation for contrastive learning</li>
+                        <li>Established new benchmarks for unsupervised visual representation</li>
+                    </ul>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 25px; border-radius: 12px;">
+                    <h3>🔮 Future Research</h3>
+                    <ul style="margin: 15px 0; padding-left: 20px;">
+                        <li>Reducing computational requirements and batch size needs</li>
+                        <li>Better augmentation strategies beyond crops and colors</li>
+                        <li>Combining with other self-supervised approaches</li>
+                        <li>Applications to video, audio, and multimodal learning</li>
+                    </ul>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 30px; padding: 25px; background: rgba(255,255,255,0.05); border-radius: 12px;">
+                <h3>🌟 The Bottom Line</h3>
+                <p style="font-size: 1.2em; line-height: 1.8;">
+                    <strong>SimCLR revolutionized AI by showing that with the right approach, machines can learn to see and understand images without human labels.</strong> 
+                    Its simplicity, effectiveness, and strong results have made it a cornerstone of modern self-supervised learning, 
+                    paving the way for more efficient and scalable AI systems.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        function showTab(tabName) {
+            // Hide all tab panes
+            const panes = document.querySelectorAll('.tab-pane');
+            panes.forEach(pane => pane.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Temperature slider functionality
+        const tempSlider = document.getElementById('tempSlider');
+        const tempValue = document.getElementById('tempValue');
+        const tempDescription = document.getElementById('tempDescription');
+        const focusIndicator = document.getElementById('focusIndicator');
+
+        if (tempSlider) {
+            tempSlider.oninput = function() {
+                const temperature = parseFloat(this.value);
+                tempValue.textContent = temperature.toFixed(2);
+                
+                // Update description based on temperature
+                let description = '';
+                let focusWidth = '';
+                
+                if (temperature <= 0.1) {
+                    description = 'Very low temperature - Extremely sharp focus on hardest negatives';
+                    focusWidth = '15%';
+                } else if (temperature <= 0.3) {
+                    description = 'Low temperature - Sharp focus on hard negatives';
+                    focusWidth = '35%';
+                } else if (temperature <= 0.5) {
+                    description = 'Medium temperature - Balanced attention to all negatives';
+                    focusWidth = '60%';
+                } else {
+                    description = 'High temperature - Soft, uniform attention to all negatives';
+                    focusWidth = '85%';
+                }
+                
+                tempDescription.textContent = description;
+                focusIndicator.style.width = focusWidth;
+            };
+        }
+
+        // Batch size slider functionality
+        const batchSlider = document.getElementById('batchSlider');
+        const batchValue = document.getElementById('batchValue');
+        const negativeCount = document.getElementById('negativeCount');
+        const totalExamples = document.getElementById('totalExamples');
+
+        if (batchSlider) {
+            batchSlider.oninput = function() {
+                const batchSize = parseInt(this.value);
+                const total = batchSize * 2;
+                const negatives = total - 2;
+                
+                batchValue.textContent = batchSize;
+                negativeCount.textContent = negatives;
+                totalExamples.textContent = total;
+            };
+        }
+
+        // Progress tracking for implementation checklist
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            const total = checkboxes.length;
+            const completed = document.querySelectorAll('input[type="checkbox"]:checked').length;
+            const percentage = Math.round((completed / total) * 100);
+            
+            // Show progress container
+            const progressContainer = document.getElementById('progressContainer');
+            if (progressContainer) {
+                progressContainer.style.display = 'block';
+                
+                // Update progress text and bar
+                document.getElementById('progressText').textContent = `${completed}/${total} (${percentage}%)`;
+                document.getElementById('progressFill').style.width = `${percentage}%`;
+            }
+        }
+
+        // Performance chart
+        function drawPerformanceChart() {
+            const canvas = document.getElementById('performanceChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Data
+            const methods = ['InstDisc', 'PIRL', 'MoCo', 'CPC v2', 'SimCLR'];
+            const accuracies = [60.6, 63.6, 68.6, 71.5, 76.5];
+            const colors = ['#95a5a6', '#f39c12', '#3498db', '#27ae60', '#e74c3c'];
+            
+            // Chart dimensions
+            const chartX = 80;
+            const chartY = 60;
+            const chartWidth = width - 120;
+            const chartHeight = height - 120;
+            const barWidth = chartWidth / methods.length * 0.6;
+            const barSpacing = chartWidth / methods.length;
+            
+            // Draw title
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('ImageNet Top-1 Accuracy Comparison', width/2, 30);
+            
+            // Draw axes
+            ctx.strokeStyle = '#34495e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(chartX, chartY);
+            ctx.lineTo(chartX, chartY + chartHeight);
+            ctx.lineTo(chartX + chartWidth, chartY + chartHeight);
+            ctx.stroke();
+            
+            // Draw bars and labels
+            const maxAccuracy = 80;
+            methods.forEach((method, index) => {
+                const barHeight = (accuracies[index] / maxAccuracy) * chartHeight;
+                const x = chartX + index * barSpacing + (barSpacing - barWidth) / 2;
+                const y = chartY + chartHeight - barHeight;
+                
+                // Draw bar with gradient
+                const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
+                gradient.addColorStop(0, colors[index]);
+                gradient.addColorStop(1, colors[index] + '80');
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x, y, barWidth, barHeight);
+                
+                // Draw bar border
+                ctx.strokeStyle = colors[index];
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x, y, barWidth, barHeight);
+                
+                // Draw accuracy label on top of bar
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${accuracies[index]}%`, x + barWidth/2, y - 10);
+                
+                // Draw method name below bar
+                ctx.save();
+                ctx.translate(x + barWidth/2, chartY + chartHeight + 20);
+                ctx.rotate(-Math.PI/6);
+                ctx.font = '12px Arial';
+                ctx.fillText(method, 0, 0);
+                ctx.restore();
+            });
+            
+            // Draw y-axis labels
+            ctx.fillStyle = '#7f8c8d';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'right';
+            for (let i = 0; i <= maxAccuracy; i += 10) {
+                const y = chartY + chartHeight - (i / maxAccuracy) * chartHeight;
+                ctx.fillText(`${i}%`, chartX - 10, y + 4);
+                
+                // Draw grid lines
+                if (i > 0) {
+                    ctx.strokeStyle = '#ecf0f1';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(chartX, y);
+                    ctx.lineTo(chartX + chartWidth, y);
+                    ctx.stroke();
+                }
+            }
+            
+            // Draw axis labels
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Methods', chartX + chartWidth/2, height - 20);
+            
+            ctx.save();
+            ctx.translate(20, chartY + chartHeight/2);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillText('Accuracy (%)', 0, 0);
+            ctx.restore();
+        }
+
+        // Animation for concept cards
+        function animateCards() {
+            const cards = document.querySelectorAll('.concept-card, .stat-card, .performance-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Draw performance chart
+            setTimeout(drawPerformanceChart, 500);
+            
+            // Animate cards
+            setTimeout(animateCards, 200);
+            
+            // Initialize progress (show container if any checkboxes are checked)
+            updateProgress();
+        });
+
+        // Add smooth scrolling for better UX
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                this.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Add interactive hover effects for augmentation cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const augCards = document.querySelectorAll('.aug-card');
+            augCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.08) rotate(2deg)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1) rotate(0deg)';
+                });
+            });
+        });
+
+        // Add typing effect for code blocks
+        function addTypingEffect() {
+            const codeBlocks = document.querySelectorAll('.code-block pre');
+            codeBlocks.forEach(block => {
+                const text = block.textContent;
+                block.textContent = '';
+                let i = 0;
+                
+                block.addEventListener('mouseenter', function() {
+                    const timer = setInterval(() => {
+                        if (i < text.length) {
+                            block.textContent += text.charAt(i);
+                            i++;
+                        } else {
+                            clearInterval(timer);
+                        }
+                    }, 20);
+                });
+            });
+        }
+
+        // Add particle background effect
+        function createParticleEffect() {
+            const heroSection = document.querySelector('.hero-section');
+            if (!heroSection) return;
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: absolute;
+                    width: 4px;
+                    height: 4px;
+                    background: rgba(255,255,255,0.3);
+                    border-radius: 50%;
+                    pointer-events: none;
+                    animation: float ${3 + Math.random() * 4}s infinite ease-in-out;
+                    animation-delay: ${Math.random() * 2}s;
+                    left: ${Math.random() * 100}%;
+                    top: ${Math.random() * 100}%;
+                `;
+                heroSection.appendChild(particle);
+            }
+        }
+
+        // Add CSS for particle animation
+        const particleStyle = document.createElement('style');
+        particleStyle.textContent = `
+            @keyframes float {
+                0%, 100% { 
+                    transform: translateY(0px) rotate(0deg);
+                    opacity: 0.3;
+                }
+                50% { 
+                    transform: translateY(-20px) rotate(180deg);
+                    opacity: 1;
+                }
+            }
+            
+            .hero-section {
+                position: relative;
+                overflow: hidden;
+            }
+        `;
+        document.head.appendChild(particleStyle);
+
+        // Initialize additional effects
+        setTimeout(() => {
+            createParticleEffect();
+            addTypingEffect();
+        }, 1000);
+
+        // Add scroll progress indicator
+        function addScrollProgress() {
+            const progressBar = document.createElement('div');
+            progressBar.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 0%;
+                height: 4px;
+                background: linear-gradient(90deg, #3498db, #8e44ad);
+                z-index: 1000;
+                transition: width 0.1s;
+            `;
+            document.body.appendChild(progressBar);
+            
+            window.addEventListener('scroll', () => {
+                const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+                progressBar.style.width = scrolled + '%';
+            });
+        }
+
+        // Add loading animation
+        function addLoadingAnimation() {
+            const container = document.querySelector('.container');
+            container.style.opacity = '0';
+            container.style.transform = 'translateY(50px)';
+            
+            setTimeout(() => {
+                container.style.transition = 'all 1s ease';
+                container.style.opacity = '1';
+                container.style.transform = 'translateY(0)';
+            }, 100);
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            addScrollProgress();
+            addLoadingAnimation();
+        });
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            const tabs = document.querySelectorAll('.nav-tab');
+            const activeTab = document.querySelector('.nav-tab.active');
+            const currentIndex = Array.from(tabs).indexOf(activeTab);
+            
+            if (e.key === 'ArrowLeft' && currentIndex > 0) {
+                tabs[currentIndex - 1].click();
+            } else if (e.key === 'ArrowRight' && currentIndex < tabs.length - 1) {
+                tabs[currentIndex + 1].click();
+            }
+        });
+
+        // Add mobile-friendly touch gestures
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const swipeDistance = touchEndX - touchStartX;
+            
+            if (Math.abs(swipeDistance) > swipeThreshold) {
+                const tabs = document.querySelectorAll('.nav-tab');
+                const activeTab = document.querySelector('.nav-tab.active');
+                const currentIndex = Array.from(tabs).indexOf(activeTab);
+                
+                if (swipeDistance > 0 && currentIndex > 0) {
+                    // Swipe right - go to previous tab
+                    tabs[currentIndex - 1].click();
+                } else if (swipeDistance < 0 && currentIndex < tabs.length - 1) {
+                    // Swipe left - go to next tab
+                    tabs[currentIndex + 1].click();
+                }
+            }
+        }
+
+        // Add easter egg - Konami code
+        let konamiCode = [];
+        const konami = [
+            'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
+            'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight',
+            'KeyB', 'KeyA'
+        ];
+
+        document.addEventListener('keydown', function(e) {
+            konamiCode.push(e.code);
+            if (konamiCode.length > konami.length) {
+                konamiCode.shift();
+            }
+            
+            if (konamiCode.length === konami.length && 
+                konamiCode.every((key, index) => key === konami[index])) {
+                
+                // Easter egg activated!
+                document.body.style.animation = 'rainbow 2s infinite';
+                
+                const message = document.createElement('div');
+                message.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+                    color: white;
+                    padding: 20px;
+                    border-radius: 15px;
+                    font-size: 1.5em;
+                    font-weight: bold;
+                    text-align: center;
+                    z-index: 10000;
+                    animation: bounce 0.5s ease;
+                `;
+                message.innerHTML = '🎉 You found the SimCLR easter egg! 🎉<br><small>You must really understand contrastive learning!</small>';
+                document.body.appendChild(message);
+                
+                setTimeout(() => {
+                    message.remove();
+                    document.body.style.animation = '';
+                }, 3000);
+                
+                konamiCode = [];
+            }
+        });
+
+        // Add rainbow animation for easter egg
+        const rainbowStyle = document.createElement('style');
+        rainbowStyle.textContent = `
+            @keyframes rainbow {
+                0% { filter: hue-rotate(0deg); }
+                100% { filter: hue-rotate(360deg); }
+            }
+            
+            @keyframes bounce {
+                0%, 20%, 53%, 80%, 100% {
+                    transform: translate(-50%, -50%) scale(1);
+                }
+                40%, 43% {
+                    transform: translate(-50%, -50%) scale(1.1);
+                }
+                70% {
+                    transform: translate(-50%, -50%) scale(1.05);
+                }
+                90% {
+                    transform: translate(-50%, -50%) scale(1.02);
+                }
+            }
+        `;
+        document.head.appendChild(rainbowStyle);
+
+    </script>
+</body>
+</html>
